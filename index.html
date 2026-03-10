@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exploradores ODS | Retos STEAM</title>
+    <!-- Tailwind CSS para estilos rápidos y responsivos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome para los iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f0f4f8;
+            background-image: radial-gradient(#d1d5db 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .ods-card {
+            transition: all 0.3s ease;
+        }
+        .ods-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        .modal-enter {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        .modal-enter-active {
+            opacity: 1;
+            transform: scale(1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header / Hero Section -->
+    <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-16 px-4 shadow-lg text-center">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 animate-bounce">🌍 Exploradores de los ODS</h1>
+            <p class="text-xl md:text-2xl font-light mb-6">Usa tu imaginación y tus bloques para cambiar el mundo</p>
+            <p class="text-md text-blue-100 max-w-2xl mx-auto">
+                Los Objetivos de Desarrollo Sostenible (ODS) son 17 metas de la ONU. Con las piezas aleatorias que tienes, tu misión es usar el pensamiento abstracto para construir ideas y soluciones. ¡Elige un objetivo para descubrir tu reto creativo!
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 py-12 w-full">
+        <div id="ods-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <!-- Las tarjetas se generan mediante JavaScript -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 text-center mt-auto">
+        <p class="text-lg font-semibold">"El futuro pertenece a los que construyen hoy."</p>
+        <p class="text-sm text-gray-400 mt-2">Plataforma educativa STEAM para jóvenes de 13 a 15 años.</p>
+    </footer>
+
+    <!-- Modal (Oculto por defecto) -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden flex items-center justify-center px-4 backdrop-blur-sm">
+        <div id="modal-content" class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto modal-enter p-0 relative">
+            <!-- Modal Header (Color Dinámico) -->
+            <div id="modal-header" class="p-6 text-white rounded-t-2xl flex justify-between items-start">
+                <div>
+                    <span id="modal-number" class="text-5xl font-bold opacity-50 block mb-2"></span>
+                    <h2 id="modal-title" class="text-3xl font-bold"></h2>
+                </div>
+                <button onclick="closeModal()" class="text-white hover:text-gray-200 text-2xl focus:outline-none">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <!-- Modal Body -->
+            <div class="p-6 space-y-6">
+                <div>
+                    <h3 class="text-xl font-semibold text-gray-800 border-b-2 border-gray-200 pb-2 mb-3">
+                        <i class="fas fa-info-circle text-blue-500 mr-2"></i>¿De qué se trata?
+                    </h3>
+                    <p id="modal-desc" class="text-gray-600 leading-relaxed"></p>
+                </div>
+
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-5 rounded-r-lg shadow-sm">
+                    <h3 class="text-xl font-bold text-blue-800 mb-2">
+                        <i class="fas fa-cubes mr-2"></i>Reto de Construcción
+                    </h3>
+                    <p id="modal-steam" class="text-gray-700 leading-relaxed"></p>
+                </div>
+
+                <div class="bg-green-50 border-l-4 border-green-500 p-5 rounded-r-lg shadow-sm">
+                    <h3 class="text-xl font-bold text-green-800 mb-2">
+                        <i class="fas fa-hand-sparkles mr-2"></i>Acción Cotidiana
+                    </h3>
+                    <p id="modal-action" class="text-gray-700"></p>
+                </div>
+            </div>
+            
+            <div class="p-6 bg-gray-50 rounded-b-2xl text-right">
+                <button onclick="closeModal()" class="bg-gray-800 text-white px-6 py-2 rounded-lg font-semibold hover:bg-gray-700 transition">Entendido, ¡Manos a la obra!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Data and Logic -->
+    <script>
+        const odsData = [
+            {
+                id: 1,
+                title: "Fin de la pobreza",
+                color: "bg-[#E5243B]", // Red
+                icon: "fa-hands-holding-child",
+                desc: "Erradicar la pobreza en todas sus formas sigue siendo uno de los principales desafíos de la humanidad.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Crea un símbolo o modelo abstracto que represente 'compartir recursos' o una 'base segura' (como un refugio o un puente hacia una oportunidad).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> La pobreza no es solo falta de dinero, es no tener una base firme. Tu construcción demuestra que cuando le damos a una persona acceso a lo básico (refugio, educación, alimento), le proporcionamos los 'bloques fundamentales' necesarios para construir su futuro y salir de la pobreza.",
+                action: "Dona lo que ya no uses (ropa, tecnología antigua o juguetes) a organizaciones locales."
+            },
+            {
+                id: 2,
+                title: "Hambre cero",
+                color: "bg-[#DDA63A]", // Mustard
+                icon: "fa-bowl-rice",
+                desc: "Poner fin al hambre, lograr la seguridad alimentaria, mejorar la nutrición y promover la agricultura sostenible.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Construye algo que represente 'crecimiento', 'recolección' o la 'distribución de alimentos' (un cultivo vertical, un árbol lleno de frutos o un vehículo de transporte).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> Producimos suficiente comida en el mundo, pero está mal distribuida. Tu modelo simboliza la necesidad de innovar en la agricultura y logística para asegurar que los alimentos nutritivos lleguen de manera equitativa a todas las mesas sin desperdiciarse en el camino.",
+                action: "Aprende a cocinar una receta nutritiva aprovechando sobras para no desperdiciar comida."
+            },
+            {
+                id: 3,
+                title: "Salud y bienestar",
+                color: "bg-[#4C9F38]", // Green
+                icon: "fa-heart-pulse",
+                desc: "Garantizar una vida sana y promover el bienestar para todos en todas las edades, incluyendo la salud mental.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Diseña una estructura que represente 'protección', 'curación' o 'equilibrio mental' (como un escudo, una clínica futurista o un espacio de paz).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> La salud es física y mental. Al igual que una estructura de bloques necesita protección para no desarmarse ante un golpe, los seres humanos necesitan vacunas, cuidado médico y ambientes seguros (el escudo) para evitar enfermedades y vivir plenamente.",
+                action: "Desconéctate de las pantallas 1 hora antes de dormir para mejorar la calidad de tu sueño y cuidar tu salud mental."
+            },
+            {
+                id: 4,
+                title: "Educación de calidad",
+                color: "bg-[#C5192D]", // Dark Red
+                icon: "fa-book-open-reader",
+                desc: "Garantizar una educación inclusiva, equitativa y de calidad y promover oportunidades de aprendizaje durante toda la vida.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Imagina y construye una 'herramienta de conocimiento' (un libro gigante, una antena emisora de ideas o una puerta abriéndose).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> La educación es la llave maestra para resolver todos los demás ODS. Tu construcción representa cómo el aprendizaje expande la mente. Al igual que unes piezas distintas para crear algo nuevo, la educación nos permite unir ideas para innovar y cambiar nuestro entorno.",
+                action: "Ayuda a un compañero o a tu hermano(a) menor con su tarea de ciencias o matemáticas."
+            },
+            {
+                id: 5,
+                title: "Igualdad de género",
+                color: "bg-[#FF3A21]", // Red Orange
+                icon: "fa-scale-balanced",
+                desc: "Lograr la igualdad entre los géneros y empoderar a todas las mujeres y las niñas.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Construye un modelo que exprese un 'equilibrio perfecto' (como una balanza simétrica, dos torres de la misma altura o un puente ancho sin obstáculos).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> La estructura solo se mantiene estable si el peso está distribuido por igual. Esto simboliza a nuestra sociedad: solo puede ser fuerte, justa y alcanzar su máximo potencial cuando hombres y mujeres tienen exactamente los mismos derechos, oportunidades y respeto.",
+                action: "Sé consciente de los estereotipos y asegúrate de incluir a todos tus compañeros/as por igual en los equipos."
+            },
+            {
+                id: 6,
+                title: "Agua limpia y saneamiento",
+                color: "bg-[#26BDE2]", // Light Blue
+                icon: "fa-faucet-drip",
+                desc: "Garantizar la disponibilidad de agua y su gestión sostenible y el saneamiento para todos.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Representa un concepto de 'flujo continuo' o 'purificación' (un canal, un filtro en capas o una gota de agua abstracta).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> Millones de personas enferman por beber agua contaminada. Tu construcción simboliza la infraestructura vital (saneamiento y acueductos) necesaria para limpiar el agua y transportarla de forma segura, evitando la propagación de virus mortales en las comunidades.",
+                action: "Cierra la llave del agua mientras te cepillas los dientes o te enjabonas en la ducha. ¡Cada gota cuenta!"
+            },
+            {
+                id: 7,
+                title: "Energía asequible y no contaminante",
+                color: "bg-[#FCC30B]", // Yellow
+                icon: "fa-solar-panel",
+                desc: "Garantizar el acceso a una energía asequible, segura, sostenible y moderna.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Inventa un mecanismo para atrapar 'energía natural' (formas de paneles solares, aspas de viento o captadores de olas marinas).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> Dependemos de la energía para internet, hospitales y fábricas, pero los combustibles fósiles ahogan el planeta. Tu modelo es una metáfora de la transición energética: necesitamos diseñar tecnologías que trabajen a favor de la naturaleza, iluminando el mundo sin contaminarlo.",
+                action: "Aprovecha la luz natural en tu cuarto para estudiar y apaga siempre las luces que no estés usando."
+            },
+            {
+                id: 8,
+                title: "Trabajo decente y crecimiento",
+                color: "bg-[#A21942]", // Burgundy
+                icon: "fa-chart-line",
+                desc: "Promover el crecimiento económico inclusivo y sostenible, el empleo y el trabajo decente para todos.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Construye una representación del 'esfuerzo en equipo' o el 'progreso continuo' (engranajes interconectados, una escalera o un taller seguro).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> El progreso económico no debe lograrse explotando personas o trabajando en lugares peligrosos. Al construir piezas donde ninguna soporta sola todo el peso, simbolizas un entorno laboral justo, seguro y donde el beneficio se comparte entre todos los trabajadores.",
+                action: "Apoya a los pequeños negocios y artesanos de tu barrio en lugar de comprar siempre en grandes corporaciones."
+            },
+            {
+                id: 9,
+                title: "Industria, innovación e infraestructura",
+                color: "bg-[#FD6925]", // Orange
+                icon: "fa-industry",
+                desc: "Construir infraestructuras resilientes, promover la industrialización sostenible y fomentar la innovación.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Arma la 'columna vertebral' de una ciudad (un puente extremadamente resistente, una torre de red celular o un puerto de intercambio).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> Sin buenas carreteras, redes de internet o fábricas, los países no pueden desarrollarse. Tu construcción representa la innovación en la ingeniería moderna: infraestructuras fuertes que conectan a las personas, permiten el comercio y resisten los desastres naturales.",
+                action: "Aprende los conceptos básicos de la programación; ¡el código es la infraestructura del futuro!"
+            },
+            {
+                id: 10,
+                title: "Reducción de las desigualdades",
+                color: "bg-[#DD1367]", // Magenta
+                icon: "fa-equals",
+                desc: "Reducir la desigualdad en y entre los países, garantizando que nadie se quede atrás.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Diseña un modelo de 'inclusión y nivelación' (escaleras transformadas en rampas accesibles, o una estructura donde las piezas más pequeñas están arriba, empoderadas).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> La acumulación extrema de riqueza y oportunidades en unos pocos quiebra la sociedad. Si apilas todas las piezas en un solo lado, todo se vuelca. Tu obra simboliza que al redistribuir los recursos y eliminar las barreras físicas y sociales, creamos un mundo donde nadie se queda atrás.",
+                action: "Si ves que alguien en tu escuela es excluido o sufre acoso, sé un aliado e invítalo a unirse a tu grupo."
+            },
+            {
+                id: 11,
+                title: "Ciudades y comunidades sostenibles",
+                color: "bg-[#FD9D24]", // Yellow Orange
+                icon: "fa-city",
+                desc: "Lograr que las ciudades sean más inclusivas, seguras, resilientes y sostenibles.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Imagina una pequeña sección de la 'ciudad del mañana' (un edificio con jardín vertical, una plaza pública o un transporte elevado que no cause tráfico).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> Las ciudades generan el 70% de la contaminación mundial. Tu maqueta representa un urbanismo diferente: espacios pensados para el bienestar de los humanos y la naturaleza, no solo para los automóviles. Una ciudad resiliente respira y cuida a sus habitantes.",
+                action: "Usa la bicicleta, camina o usa el transporte público en lugar del auto siempre que sea posible."
+            },
+            {
+                id: 12,
+                title: "Producción y consumo responsables",
+                color: "bg-[#BF8B2E]", // Dark Mustard
+                icon: "fa-recycle",
+                desc: "Garantizar modalidades de consumo y producción sostenibles. Hacer más y mejor con menos.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Construye un símbolo de 'transformación circular' (el ciclo del reciclaje, una máquina de reparación abstracta o usa tus piezas de colores más raros para crear algo útil).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> El planeta no soporta nuestra costumbre de 'comprar, usar y tirar'. Tu creación ilustra la Economía Circular: al igual que puedes desarmar tus bloques y hacer algo totalmente nuevo sin generar basura, debemos diseñar productos tecnológicos y ropa que se puedan reparar y reutilizar sin fin.",
+                action: "Antes de comprar algo nuevo (ropa, tecnología), pregúntate: ¿Realmente lo necesito? ¿Puedo repararlo?"
+            },
+            {
+                id: 13,
+                title: "Acción por el clima",
+                color: "bg-[#3F7E44]", // Dark Green
+                icon: "fa-earth-americas",
+                desc: "Adoptar medidas urgentes para combatir el cambio climático y sus efectos.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Diseña un concepto de 'protección global' (un paraguas o domo sobre una aldea, un medidor de temperatura que desciende o un bosque salvando la ciudad).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> El calentamiento global es una emergencia provocada por la actividad humana. Tu diseño es una metáfora de las acciones urgentes (reforestación, freno a los gases de efecto invernadero) necesarias para proteger a las personas de climas extremos y curar la 'fiebre' de la Tierra.",
+                action: "Planta un árbol nativo en tu comunidad o crea abono orgánico (compost) con los restos de frutas."
+            },
+            {
+                id: 14,
+                title: "Vida submarina",
+                color: "bg-[#0A97D9]", // Blue
+                icon: "fa-fish-fins",
+                desc: "Conservar y utilizar sosteniblemente los océanos, los mares y los recursos marinos.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Modela la vida bajo el agua o su rescate (un arrecife de colores vibrantes, un pez abstracto o un dispositivo imaginario que atrapa el plástico).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> Los océanos generan más de la mitad del oxígeno que respiramos, pero los estamos asfixiando con basura y químicos. Tu creación nos recuerda la fragilidad de la biodiversidad marina y nuestra urgencia vital por limpiar el agua para mantener el equilibrio del ecosistema global.",
+                action: "Evita los plásticos de un solo uso (pajillas, botellas descartables, bolsas) que terminan contaminando los océanos."
+            },
+            {
+                id: 15,
+                title: "Vida de ecosistemas terrestres",
+                color: "bg-[#56C02B]", // Lime Green
+                icon: "fa-tree",
+                desc: "Proteger, restablecer y promover el uso sostenible de los bosques y detener la pérdida de biodiversidad.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Construye un 'santuario de vida' (un árbol robusto con raíces firmes, un corredor por donde los animales puedan cruzar seguros o un hábitat protegido).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> La deforestación rompe la red de la vida. Si quitas las piezas base de tu construcción, esta colapsará; de la misma forma, cuando extinguimos especies y talamos bosques, la naturaleza pierde su equilibrio y amenaza nuestra propia supervivencia como especie.",
+                action: "Construye un pequeño bebedero o comedero de aves casero para ayudar a la fauna local en tu patio o balcón."
+            },
+            {
+                id: 16,
+                title: "Paz, justicia e instituciones sólidas",
+                color: "bg-[#00689D]", // Dark Blue
+                icon: "fa-dove",
+                desc: "Promover sociedades pacíficas e inclusivas, facilitar el acceso a la justicia y crear instituciones eficaces.",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Crea un símbolo abstracto de 'justicia, acuerdos o transparencia' (una mesa redonda de diálogo, un pilar inquebrantable o una puerta de cristal).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> Sin paz, los demás objetivos son imposibles. Un pilar hecho a medias o con piezas rotas se derrumba rápidamente. Del mismo modo, las leyes injustas y la corrupción destruyen las sociedades. Tu obra representa las bases morales, sólidas y pacíficas necesarias para garantizar los derechos humanos.",
+                action: "Resuelve los conflictos con tus amigos o familiares a través del diálogo y ponte siempre en el lugar del otro."
+            },
+            {
+                id: 17,
+                title: "Alianzas para lograr los objetivos",
+                color: "bg-[#19486A]", // Navy
+                icon: "fa-handshake",
+                desc: "Revitalizar la Alianza Mundial para el Desarrollo Sostenible. ¡Nadie puede salvar el mundo solo!",
+                steamProject: "<strong><i class='fas fa-lightbulb text-yellow-600'></i> Idea para construir:</strong> Construye una estructura donde las piezas estén estrechamente entrelazadas, sosteniéndose mutuamente desde diferentes ángulos (como eslabones de cadena o vigas cruzadas).<br><br><strong><i class='fas fa-link text-blue-600'></i> Conexión con el ODS:</strong> Los problemas globales son demasiado grandes para una sola persona o nación. Tu construcción requiere unir distintas piezas para ganar altura y fuerza. Simboliza que solo sumando fuerzas (escuelas, gobiernos, empresas y jóvenes como tú) lograremos cumplir estas 17 metas mundiales.",
+                action: "Comparte esta información con tus amigos y propónganse cumplir juntos uno de los retos de esta lista."
+            }
+        ];
+
+        function renderGrid() {
+            const grid = document.getElementById('ods-grid');
+            odsData.forEach(ods => {
+                const card = document.createElement('div');
+                card.className = `${ods.color} ods-card rounded-2xl p-6 text-white cursor-pointer shadow-lg relative overflow-hidden group h-48 flex flex-col justify-between`;
+                card.onclick = () => openModal(ods.id);
+                
+                card.innerHTML = `
+                    <div class="absolute -right-4 -bottom-4 opacity-20 transform group-hover:scale-110 transition-transform duration-300">
+                        <i class="fas ${ods.icon} text-8xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm">ODS ${ods.id}</span>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold leading-tight z-10 relative">${ods.title}</h3>
+                        <p class="text-sm mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 font-medium">
+                            Ver Misión Creativa <i class="fas fa-arrow-right ml-1"></i>
+                        </p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openModal(id) {
+            const ods = odsData.find(o => o.id === id);
+            
+            document.getElementById('modal-number').innerText = `ODS ${ods.id}`;
+            document.getElementById('modal-title').innerText = ods.title;
+            document.getElementById('modal-desc').innerHTML = ods.desc;
+            document.getElementById('modal-steam').innerHTML = ods.steamProject;
+            document.getElementById('modal-action').innerHTML = ods.action;
+            
+            const header = document.getElementById('modal-header');
+            // Remove previous background classes
+            header.className = header.className.replace(/bg-\[#[A-F0-9]{6}\]/g, '');
+            // Add new background class matching the ODS
+            header.classList.add(ods.color);
+
+            const backdrop = document.getElementById('modal-backdrop');
+            const modalContent = document.getElementById('modal-content');
+            
+            backdrop.classList.remove('hidden');
+            // Trigger animation
+            setTimeout(() => {
+                modalContent.classList.add('modal-enter-active');
+            }, 10);
+        }
+
+        function closeModal() {
+            const backdrop = document.getElementById('modal-backdrop');
+            const modalContent = document.getElementById('modal-content');
+            
+            modalContent.classList.remove('modal-enter-active');
+            setTimeout(() => {
+                backdrop.classList.add('hidden');
+            }, 300);
+        }
+
+        // Cierra el modal si se hace clic fuera del contenido
+        document.getElementById('modal-backdrop').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Inicializar
+        window.onload = renderGrid;
+    </script>
+</body>
+</html>
